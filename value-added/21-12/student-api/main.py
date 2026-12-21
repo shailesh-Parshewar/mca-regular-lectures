@@ -34,3 +34,19 @@ def health():
         return { "message": "error", "error": str(e)}
         
     return { "health": "OK", "db": "disconnected"}
+
+
+@app.post("/students", status_code=201)
+def insert_student(student: Student):
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        query = """
+INSERT INTO Students (name, email, course) VALUES (%s, %s, "MCA")
+"""
+        cursor.execute(query, (student.name, student.email))
+        connection.commit()
+        return { "message" : "created", "student_id" : cursor.lastrowid}
+    except mysql.connector.Error as e:
+        return { "message" : "error", "error": str(e)}
+    ``
