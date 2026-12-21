@@ -46,7 +46,23 @@ INSERT INTO Students (name, email, course) VALUES (%s, %s, "MCA")
 """
         cursor.execute(query, (student.name, student.email))
         connection.commit()
+        connection.close()
         return { "message" : "created", "student_id" : cursor.lastrowid}
     except mysql.connector.Error as e:
         return { "message" : "error", "error": str(e)}
-    ``
+
+
+@app.get("/students")
+def get_all_students():
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        query = "select * from students"
+        cursor.execute(query)
+        students=  cursor.fetchall()
+        cursor.close()
+        connection.close()
+
+        return { "message" : "OK", "data" : students}
+    except Exception as e:
+        return { "message": "error", "error": str(e)}
