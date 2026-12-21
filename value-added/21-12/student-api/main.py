@@ -66,3 +66,27 @@ def get_all_students():
         return { "message" : "OK", "data" : students}
     except Exception as e:
         return { "message": "error", "error": str(e)}
+
+
+@app.get("/students/{student_id}")
+def get_student(student_id : int):
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        query = "SELECT * FROM students WHERE id = %s"
+        cursor.execute(query, (student_id,))
+
+        student = cursor.fetchone()
+        cursor.close()
+        connection.close()
+
+        if student is None:
+            raise HTTPException(
+                status_code=404,
+                detail="student not found"
+            )
+        return { "message": "OK", "data": student}
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        return { "message" : "error", "error" : str(e)}
